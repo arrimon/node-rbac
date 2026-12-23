@@ -1,12 +1,12 @@
 import express from 'express';
 import helmet from 'helmet';
-import { rateLimit } from 'express-rate-limit';
 import { loadConfig } from './config.js';
 import { login, logout, auth } from './auth.js';
 import { admin } from './admin.js';
 import { meRouter } from './rbac/routes/me.js';
 import { checkRouter } from './rbac/routes/check.js';
 import { errorHandler, notFoundHandler } from './errors.js';
+import { clientIp, createLimiters } from './rateLimit.js';
 
 export function createApp({ projectId = null, projectKey = '', config = loadConfig() } = {}) {
   const app = express();
@@ -14,44 +14,28 @@ export function createApp({ projectId = null, projectKey = '', config = loadConf
   app.locals.projectKey = projectKey || config.projectKey;
   app.locals.config = config;
 
-  app.set('trust proxy', 1);
+  // Set TRUST_PROXY=1 only when a reverse proxy sits directly in front of the API
+  app.set('trust proxy', config.trustProxy);
   app.use(helmet());
   app.use(express.json({ limit: '1mb' }));
+  app.use(clientIp(config.proxySecret));
 
-  const loginLimiter = rateLimit({
-    windowMs: config.rateLimit.windowMs,
-    limit: config.rateLimit.loginMax,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    message: { message: 'Too many login attempts. Please try again later.', code: 'RATE_LIMITED' },
-  });
-
-  const apiLimiter = rateLimit({
-    windowMs: config.rateLimit.windowMs,
-    limit: config.rateLimit.apiMax,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    message: { message: 'Too many requests. Please slow down.', code: 'RATE_LIMITED' },
-  });
-
-  const checkLimiter = rateLimit({
-    windowMs: config.rateLimit.windowMs,
-    limit: config.rateLimit.checkMax,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    message: { message: 'Too many permission checks. Please slow down.', code: 'RATE_LIMITED' },
-  });
+  const limiters = createLimiters(config.rateLimit);
 
   app.get('/health', (_req, res) => {
     res.json({ ok: true, status: 'up' });
   });
 
-  app.post('/login', loginLimiter, login);
-  app.post('/logout', auth, logout);
+  app.post('/login', limiters.login, login);
+  app.post('/logout', limiters.api, auth, logout);
 
-  app.use('/', apiLimiter, meRouter);
-  app.use('/', checkLimiter, checkRouter);
-  app.use('/admin', apiLimiter, admin);
+  // Each limiter is mounted only on its own paths
+  app.use(['/me', '/admin'], limiters.api);
+  app.use('/check', limiters.check);
+
+  app.use('/', meRouter);
+  app.use('/', checkRouter);
+  app.use('/admin', admin);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -41,7 +41,7 @@ export async function writeAuditLog(req, {
     before: sanitizeForAudit(before),
     after: sanitizeForAudit(after),
     meta: meta ? sanitizeForAudit(meta) : {
-      ip: req.ip || '',
+      ip: req.clientIp || req.ip || '',
       userAgent: req.headers?.['user-agent'] || '',
     },
   };

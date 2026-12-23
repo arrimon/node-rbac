@@ -38,7 +38,7 @@ export async function login(req, res) {
       tokenHash: hashToken(token),
       expiresAt,
       userAgent: String(req.headers['user-agent'] || '').slice(0, 300),
-      ip: String(req.ip || '').slice(0, 80),
+      ip: String(req.clientIp || req.ip || '').slice(0, 80),
     }),
     User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }),
   ]);
