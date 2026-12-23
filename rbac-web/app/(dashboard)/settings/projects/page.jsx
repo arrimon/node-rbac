@@ -107,8 +107,8 @@ export default function ProjectsPage() {
       label: 'Project',
       render: (p) => (
         <div>
-          <p className="font-medium text-white">{p.name}</p>
-          {p.description && <p className="text-xs text-slate-400">{p.description}</p>}
+          <p className="font-medium text-foreground">{p.name}</p>
+          {p.description && <p className="text-xs text-muted">{p.description}</p>}
         </div>
       ),
     },
@@ -126,7 +126,7 @@ export default function ProjectsPage() {
               variant="ghost"
               size="sm"
               icon="Ban"
-              className="text-rose-300 hover:bg-rose-500/15"
+              className="text-danger hover:bg-danger/15"
               onClick={() => setDeactivateTarget(p)}
               aria-label="Deactivate project"
             />
@@ -158,7 +158,7 @@ export default function ProjectsPage() {
           pagination={pagination}
           onPageChange={setPage}
           toolbarExtra={
-            <label className="flex items-center gap-2 text-xs text-slate-400">
+            <label className="flex items-center gap-2 text-xs text-muted">
               <Switch checked={includeInactive} onChange={(v) => { setIncludeInactive(v); setPage(1); }} label="Show inactive" />
               Show inactive
             </label>

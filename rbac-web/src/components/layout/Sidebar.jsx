@@ -23,14 +23,14 @@ function SidebarItem({ menu, pathname, collapsed, depth = 0, onNavigate }) {
 
   const baseClass = `group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
     isActive
-      ? 'bg-gradient-to-r from-violet-600/30 to-cyan-500/20 text-white shadow-inner shadow-violet-500/20'
+      ? 'bg-gradient-to-r from-primary/30 to-accent/20 text-foreground shadow-inner shadow-primary/20'
       : childActive && !expanded
-        ? 'bg-white/[0.06] text-white'
-        : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
+        ? 'bg-card-hover text-foreground'
+        : 'text-muted hover:bg-card hover:text-foreground'
   }`;
 
   const iconEl = (
-    <span className={`flex h-5 w-5 shrink-0 items-center justify-center ${isActive ? 'text-cyan-300' : 'text-slate-400 group-hover:text-slate-200'}`}>
+    <span className={`flex h-5 w-5 shrink-0 items-center justify-center ${isActive ? 'text-accent-text' : 'text-muted group-hover:text-foreground'}`}>
       <Icon name={menu.icon || 'Circle'} className="h-[18px] w-[18px]" />
     </span>
   );
@@ -50,7 +50,7 @@ function SidebarItem({ menu, pathname, collapsed, depth = 0, onNavigate }) {
             <>
               <span className="flex-1 truncate text-left">{menu.title}</span>
               <motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                <Icon name="ChevronDown" className="h-4 w-4 text-slate-500" />
+                <Icon name="ChevronDown" className="h-4 w-4 text-subtle" />
               </motion.span>
             </>
           )}
@@ -65,7 +65,7 @@ function SidebarItem({ menu, pathname, collapsed, depth = 0, onNavigate }) {
               transition={{ duration: 0.22, ease: 'easeInOut' }}
               className="overflow-hidden"
             >
-              <div className="ml-3 space-y-0.5 border-l border-white/[0.08] pl-2 py-0.5">
+              <div className="ml-3 space-y-0.5 border-l border-line pl-2 py-0.5">
                 {menu.children.map((child) => (
                   <SidebarItem
                     key={child._id || child.slug || child.title}
@@ -99,7 +99,7 @@ function SidebarItem({ menu, pathname, collapsed, depth = 0, onNavigate }) {
       {isActive && (
         <motion.span
           layoutId="sidebar-active-pill"
-          className="absolute inset-y-1.5 left-0 w-1 rounded-full bg-gradient-to-b from-violet-400 to-cyan-400"
+          className="absolute inset-y-1.5 left-0 w-1 rounded-full bg-gradient-to-b from-primary to-accent"
         />
       )}
       {iconEl}
@@ -127,17 +127,17 @@ function SidebarContent({
     .join('');
 
   return (
-    <div className="flex h-full flex-col bg-slate-950/90 backdrop-blur-xl">
+    <div className="flex h-full flex-col bg-surface/90 backdrop-blur-xl">
       {/* Brand header */}
-      <div className={`flex h-16 shrink-0 items-center border-b border-white/[0.08] px-4 ${collapsed ? 'justify-center' : 'justify-between'}`}>
+      <div className={`flex h-16 shrink-0 items-center border-b border-line px-4 ${collapsed ? 'justify-center' : 'justify-between'}`}>
         <Link href="/welcome" onClick={onNavigate} className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 text-white shadow-lg shadow-violet-950/60">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-on-primary shadow-lg shadow-primary/60">
             <Icon name="Shield" className="h-4.5 w-4.5" />
           </div>
           {!collapsed && (
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-white">{APP_CONFIG.name}</p>
-              <p className="truncate text-[11px] text-slate-400">{project?.name || APP_CONFIG.projectKey}</p>
+              <p className="truncate text-sm font-bold text-foreground">{APP_CONFIG.name}</p>
+              <p className="truncate text-[11px] text-muted">{project?.name || APP_CONFIG.projectKey}</p>
             </div>
           )}
         </Link>
@@ -145,7 +145,7 @@ function SidebarContent({
           <button
             type="button"
             onClick={onNavigate}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-foreground"
             aria-label="Close navigation menu"
           >
             <Icon name="X" className="h-5 w-5" />
@@ -154,7 +154,7 @@ function SidebarContent({
           <button
             type="button"
             onClick={onToggleCollapse}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-1.5 text-muted transition hover:bg-card-hover hover:text-foreground"
             aria-label="Collapse sidebar"
           >
             <Icon name="PanelLeftClose" className="h-4 w-4" />
@@ -164,11 +164,11 @@ function SidebarContent({
 
       {/* Expand button when collapsed on desktop */}
       {!isMobile && collapsed && (
-        <div className="flex justify-center border-b border-white/[0.06] py-2">
+        <div className="flex justify-center border-b border-line-soft py-2">
           <button
             type="button"
             onClick={onToggleCollapse}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-1.5 text-muted transition hover:bg-card-hover hover:text-foreground"
             aria-label="Expand sidebar"
           >
             <Icon name="PanelLeftOpen" className="h-4 w-4" />
@@ -180,7 +180,7 @@ function SidebarContent({
       <nav aria-label="Main Navigation" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {menus.length === 0 ? (
           !collapsed && (
-            <p className="px-3 py-4 text-xs text-slate-500">
+            <p className="px-3 py-4 text-xs text-subtle">
               No menu items assigned for this project yet.
             </p>
           )
@@ -198,15 +198,15 @@ function SidebarContent({
       </nav>
 
       {/* Bottom user info & logout */}
-      <div className="shrink-0 border-t border-white/[0.08] p-3">
-        <div className={`flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-2.5 ${collapsed ? 'justify-center' : ''}`}>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/40 to-cyan-500/40 text-xs font-bold text-white border border-white/10">
+      <div className="shrink-0 border-t border-line p-3">
+        <div className={`flex items-center gap-3 rounded-2xl border border-line bg-card-2 p-2.5 ${collapsed ? 'justify-center' : ''}`}>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/40 to-accent/40 text-xs font-bold text-foreground border border-line">
             {initials}
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-white">{user?.name || 'User'}</p>
-              <p className="truncate text-[11px] text-slate-400">
+              <p className="truncate text-xs font-semibold text-foreground">{user?.name || 'User'}</p>
+              <p className="truncate text-[11px] text-muted">
                 {user?.isSuperAdmin ? 'Super Admin' : (roles?.[0]?.name || user?.email)}
               </p>
             </div>
@@ -217,7 +217,7 @@ function SidebarContent({
               onClick={onLogout}
               title="Log out"
               aria-label="Log out"
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300"
+              className="rounded-lg p-1.5 text-muted transition hover:bg-danger/15 hover:text-danger"
             >
               <Icon name="LogOut" className="h-4 w-4" />
             </button>
@@ -229,7 +229,7 @@ function SidebarContent({
             onClick={onLogout}
             title="Log out"
             aria-label="Log out"
-            className="mt-2 flex w-full items-center justify-center rounded-xl p-2 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300"
+            className="mt-2 flex w-full items-center justify-center rounded-xl p-2 text-muted transition hover:bg-danger/15 hover:text-danger"
           >
             <Icon name="LogOut" className="h-4 w-4" />
           </button>
@@ -254,9 +254,9 @@ export function Sidebar({
     <>
       {/* Desktop fixed sidebar */}
       <motion.aside
-        animate={{ width: collapsed ? 76 : 264 }}
+        animate={{ width: collapsed ? 72 : 244 }}
         transition={{ duration: 0.22, ease: 'easeInOut' }}
-        className="sticky top-0 hidden h-screen shrink-0 border-r border-white/[0.08] lg:block"
+        className="sticky top-0 hidden h-screen shrink-0 border-r border-line lg:block"
       >
         <SidebarContent
           menus={menus}
@@ -278,14 +278,14 @@ export function Sidebar({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={onCloseMobile}
-              className="absolute inset-0 bg-slate-950/75 backdrop-blur-sm"
+              className="absolute inset-0 bg-background/75 backdrop-blur-sm"
             />
             <motion.aside
               initial={{ x: -280 }}
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="relative z-10 h-full w-72 border-r border-white/10 shadow-2xl"
+              className="relative z-10 h-full w-[min(18rem,85vw)] border-r border-line shadow-2xl"
             >
               <SidebarContent
                 menus={menus}

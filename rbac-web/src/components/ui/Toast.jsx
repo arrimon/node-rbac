@@ -35,10 +35,10 @@ export function ToastProvider({ children }) {
         <AnimatePresence>
           {toasts.map((toast) => {
             const styles = toast.type === 'success'
-              ? 'border-emerald-400/30 bg-emerald-950/85 text-emerald-100'
+              ? 'border-success/30 bg-surface/95 text-success'
               : toast.type === 'error'
-                ? 'border-rose-400/30 bg-rose-950/85 text-rose-100'
-                : 'border-cyan-400/30 bg-slate-900/90 text-slate-100';
+                ? 'border-danger/30 bg-surface/95 text-danger'
+                : 'border-accent/30 bg-surface/90 text-foreground';
             const iconName = toast.type === 'success'
               ? 'CheckCircle2'
               : toast.type === 'error'

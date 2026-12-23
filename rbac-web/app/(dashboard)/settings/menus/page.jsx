@@ -168,25 +168,25 @@ export default function MenusPage() {
         <div
           className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition ${
             menu.isActive
-              ? 'border-white/10 bg-white/[0.03] hover:bg-white/[0.05]'
-              : 'border-rose-500/20 bg-rose-500/[0.04] opacity-75'
+              ? 'border-line bg-card-2 hover:bg-card'
+              : 'border-danger/20 bg-danger/[0.04] opacity-75'
           }`}
-          style={{ marginLeft: `${depth * 24}px` }}
+          style={{ marginLeft: depth ? `clamp(0px, ${depth * 18}px, 22vw)` : undefined }}
         >
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-violet-600/20 to-cyan-500/20 text-cyan-200">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-gradient-to-br from-primary/20 to-accent/20 text-accent-text">
               <Icon name={menu.icon || 'Circle'} className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium text-white">{menu.title}</span>
+                <span className="font-medium text-foreground">{menu.title}</span>
                 {menu.isSystem && <Badge tone="violet">System</Badge>}
                 {!menu.isActive && <Badge tone="rose">Disabled</Badge>}
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
                 {menu.path ? <span className="font-mono text-[11px]">{menu.path}</span> : <span>Group container</span>}
                 {menu.permission && (
-                  <span className="rounded-md bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
+                  <span className="rounded-md bg-card px-1.5 py-0.5 font-mono text-[10px] text-accent-text">
                     {menu.permission}
                   </span>
                 )}
@@ -224,7 +224,7 @@ export default function MenusPage() {
                   variant="ghost"
                   size="sm"
                   icon="Ban"
-                  className="text-rose-300 hover:bg-rose-500/15"
+                  className="text-danger hover:bg-danger/15"
                   onClick={() => setDisableTarget(menu)}
                   aria-label="Disable menu"
                 />
@@ -254,7 +254,7 @@ export default function MenusPage() {
           }
         />
 
-        <GlassCard className="p-4 sm:p-5">
+        <GlassCard className="p-3 sm:p-5">
           {loading ? (
             <SkeletonRows rows={6} />
           ) : error ? (
@@ -306,7 +306,7 @@ export default function MenusPage() {
               </Field>
               <Field label="Icon">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-cyan-200">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-card text-accent-text">
                     <Icon name={form.icon} className="h-4 w-4" />
                   </div>
                   <Select value={form.icon} onChange={(e) => setForm((f) => ({ ...f, icon: e.target.value }))}>
@@ -317,8 +317,8 @@ export default function MenusPage() {
                 </div>
               </Field>
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
-              <span className="text-xs text-slate-300">Visible (globally enabled)</span>
+            <div className="flex items-center justify-between rounded-xl border border-line bg-card-2 px-4 py-3">
+              <span className="text-xs text-muted">Visible (globally enabled)</span>
               <Switch checked={form.isActive} onChange={(v) => setForm((f) => ({ ...f, isActive: v }))} label="Menu active" />
             </div>
             <div className="flex justify-end gap-2 pt-2">

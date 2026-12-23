@@ -22,10 +22,10 @@ export function DataTable({
   return (
     <GlassCard className="overflow-hidden">
       {(onSearchChange || toolbarExtra) && (
-        <div className="flex flex-col gap-3 border-b border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-line p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           {onSearchChange && (
             <div className="relative w-full sm:max-w-xs">
-              <Icon name="Search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <Icon name="Search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
               <Input
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
@@ -51,7 +51,7 @@ export function DataTable({
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-white/10 bg-white/[0.02] text-xs uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-line bg-card-2 text-xs uppercase tracking-wider text-muted">
               <tr>
                 {columns.map((col) => (
                   <th key={col.key} className={`px-4 py-3 font-medium ${col.className || ''}`}>
@@ -60,11 +60,11 @@ export function DataTable({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-line-soft">
               {items.map((item) => (
-                <tr key={rowKey(item)} className="transition hover:bg-white/[0.03]">
+                <tr key={rowKey(item)} className="transition hover:bg-card-2">
                   {columns.map((col) => (
-                    <td key={col.key} className={`px-4 py-3.5 align-middle text-slate-200 ${col.className || ''}`}>
+                    <td key={col.key} className={`px-4 py-3.5 align-middle text-foreground ${col.className || ''}`}>
                       {col.render ? col.render(item) : item[col.key]}
                     </td>
                   ))}
@@ -76,10 +76,10 @@ export function DataTable({
       )}
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-white/10 px-4 py-3 text-xs text-slate-400">
+        <div className="flex flex-col gap-3 border-t border-line px-4 py-3 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <span>
-            Page <strong className="text-slate-200">{pagination.page}</strong> of{' '}
-            <strong className="text-slate-200">{pagination.totalPages}</strong> ({pagination.total} total)
+            Page <strong className="text-foreground">{pagination.page}</strong> of{' '}
+            <strong className="text-foreground">{pagination.totalPages}</strong> ({pagination.total} total)
           </span>
           <div className="flex items-center gap-1.5">
             <Button

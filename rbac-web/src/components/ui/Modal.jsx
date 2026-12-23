@@ -18,13 +18,13 @@ export function Modal({ open, onClose, title, description, children, maxWidth = 
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-slate-950/75 backdrop-blur-sm"
+            className="absolute inset-0 bg-background/75 backdrop-blur-sm"
           />
           <motion.div
             role="dialog"
@@ -33,23 +33,23 @@ export function Modal({ open, onClose, title, description, children, maxWidth = 
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-            className={`relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-900/95 shadow-2xl backdrop-blur-xl ${maxWidth}`}
+            className={`relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/95 sm:rounded-3xl shadow-2xl backdrop-blur-xl ${maxWidth}`}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-4">
+            <div className="flex items-start justify-between gap-4 border-b border-line px-4 py-4 sm:px-6">
               <div>
-                <h2 className="text-lg font-semibold text-white">{title}</h2>
-                {description && <p className="mt-0.5 text-xs text-slate-400">{description}</p>}
+                <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+                {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                className="shrink-0 rounded-xl p-1.5 text-muted transition hover:bg-card-hover hover:text-foreground"
                 aria-label="Close modal"
               >
                 <Icon name="X" className="h-4 w-4" />
               </button>
             </div>
-            <div className="overflow-y-auto px-6 py-5">{children}</div>
+            <div className="overflow-y-auto px-4 py-5 sm:px-6">{children}</div>
           </motion.div>
         </div>
       )}
@@ -69,8 +69,8 @@ export function ConfirmDialog({
 }) {
   return (
     <Modal open={open} onClose={onClose} title={title} maxWidth="max-w-md">
-      {description && <p className="text-sm text-slate-300 leading-relaxed">{description}</p>}
-      <div className="mt-6 flex items-center justify-end gap-2">
+      {description && <p className="text-sm text-muted leading-relaxed">{description}</p>}
+      <div className="mt-6 flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-end">
         <Button variant="secondary" onClick={onClose} disabled={loading}>
           Cancel
         </Button>

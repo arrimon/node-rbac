@@ -34,12 +34,12 @@ function PreviewTree({ menus, depth = 0 }) {
       {(menus || []).map((m) => (
         <div key={m._id}>
           <div
-            className="flex items-center gap-2.5 rounded-xl bg-white/[0.04] px-3 py-2 text-xs text-slate-200"
-            style={{ marginLeft: `${depth * 14}px` }}
+            className="flex items-center gap-2.5 rounded-xl bg-card px-3 py-2 text-xs text-foreground"
+            style={{ marginLeft: depth ? `clamp(0px, ${depth * 12}px, 16vw)` : undefined }}
           >
-            <Icon name={m.icon || 'Circle'} className="h-3.5 w-3.5 text-cyan-300" />
+            <Icon name={m.icon || 'Circle'} className="h-3.5 w-3.5 text-accent-text" />
             <span className="truncate font-medium">{m.title}</span>
-            {m.path && <span className="ml-auto truncate font-mono text-[10px] text-slate-500">{m.path}</span>}
+            {m.path && <span className="ml-auto truncate font-mono text-[10px] text-subtle">{m.path}</span>}
           </div>
           {m.children?.length > 0 && <div className="mt-1"><PreviewTree menus={m.children} depth={depth + 1} /></div>}
         </div>
@@ -165,9 +165,9 @@ export default function MenuAccessPage() {
 
         {/* Matrix: Menus x Roles */}
         <GlassCard className="overflow-hidden">
-          <div className="border-b border-white/10 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-white">Menus × Roles Matrix</h2>
-            <p className="text-xs text-slate-400">
+          <div className="border-b border-line px-4 py-3.5 sm:px-5">
+            <h2 className="text-sm font-semibold text-foreground">Menus × Roles Matrix</h2>
+            <p className="text-xs text-muted">
               Toggle visibility without touching code. Parents auto-hide when all children are hidden.
             </p>
           </div>
@@ -187,9 +187,9 @@ export default function MenuAccessPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-white/10 bg-white/[0.02] text-xs uppercase tracking-wider text-slate-400">
+                <thead className="border-b border-line bg-card-2 text-xs uppercase tracking-wider text-muted">
                   <tr>
-                    <th className="sticky left-0 z-10 bg-slate-950/95 px-5 py-3 font-medium">Menu Item</th>
+                    <th className="sticky left-0 z-10 bg-surface/95 px-4 py-3 font-medium sm:px-5">Menu Item</th>
                     {roles.map((role) => (
                       <th key={role._id} className="px-4 py-3 text-center font-medium whitespace-nowrap">
                         {role.name}
@@ -197,19 +197,19 @@ export default function MenuAccessPage() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]">
+                <tbody className="divide-y divide-line-soft">
                   {orderedMenus.map((menu) => (
-                    <tr key={menu._id} className="transition hover:bg-white/[0.03]">
-                      <td className="sticky left-0 z-10 bg-slate-950/90 px-5 py-3">
-                        <div className="flex items-center gap-2.5" style={{ paddingLeft: `${menu.depth * 18}px` }}>
-                          <Icon name={menu.icon || 'Circle'} className="h-4 w-4 shrink-0 text-cyan-300" />
+                    <tr key={menu._id} className="transition hover:bg-card-2">
+                      <td className="sticky left-0 z-10 bg-surface/90 px-4 py-3 sm:px-5">
+                        <div className="flex items-center gap-2.5" style={{ paddingLeft: menu.depth ? `clamp(0px, ${menu.depth * 16}px, 18vw)` : undefined }}>
+                          <Icon name={menu.icon || 'Circle'} className="h-4 w-4 shrink-0 text-accent-text" />
                           <div className="min-w-0">
-                            <p className="flex items-center gap-2 font-medium text-white">
+                            <p className="flex items-center gap-2 font-medium text-foreground">
                               {menu.title}
                               {!menu.isActive && <Badge tone="rose">Disabled</Badge>}
                             </p>
                             {menu.permission && (
-                              <p className="font-mono text-[10px] text-slate-500">{menu.permission}</p>
+                              <p className="font-mono text-[10px] text-subtle">{menu.permission}</p>
                             )}
                           </div>
                         </div>
@@ -240,11 +240,11 @@ export default function MenuAccessPage() {
 
         {/* Per-user override + Live sidebar preview */}
         <div className="grid gap-6 lg:grid-cols-5">
-          <GlassCard className="p-5 lg:col-span-3 space-y-4">
+          <GlassCard className="p-4 lg:col-span-3 space-y-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-white">Per-User Menu Override</h2>
-                <p className="text-xs text-slate-400">Show (allow) or hide (deny) a specific menu for one user. Deny always wins.</p>
+                <h2 className="text-sm font-semibold text-foreground">Per-User Menu Override</h2>
+                <p className="text-xs text-muted">Show (allow) or hide (deny) a specific menu for one user. Deny always wins.</p>
               </div>
               <div className="w-full sm:w-64">
                 <Field label="Select User">
@@ -269,11 +269,11 @@ export default function MenuAccessPage() {
                   return (
                     <div
                       key={menu._id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-white/[0.02] px-3.5 py-2.5"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-card-2 px-3.5 py-2.5"
                     >
-                      <div className="flex items-center gap-2 min-w-0" style={{ paddingLeft: `${menu.depth * 14}px` }}>
-                        <Icon name={menu.icon || 'Circle'} className="h-3.5 w-3.5 text-cyan-300" />
-                        <span className="truncate text-xs font-medium text-white">{menu.title}</span>
+                      <div className="flex items-center gap-2 min-w-0" style={{ paddingLeft: menu.depth ? `clamp(0px, ${menu.depth * 12}px, 16vw)` : undefined }}>
+                        <Icon name={menu.icon || 'Circle'} className="h-3.5 w-3.5 text-accent-text" />
+                        <span className="truncate text-xs font-medium text-foreground">{menu.title}</span>
                       </div>
                       <Can permission="menu.manage">
                         <div className="flex items-center gap-1">
@@ -297,13 +297,13 @@ export default function MenuAccessPage() {
             )}
           </GlassCard>
 
-          <GlassCard className="p-5 lg:col-span-2 space-y-4">
+          <GlassCard className="p-4 lg:col-span-2 space-y-4 sm:p-5">
             <div>
-              <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-                <Icon name="Eye" className="h-4 w-4 text-cyan-400" />
+              <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <Icon name="Eye" className="h-4 w-4 text-accent-text" />
                 View Sidebar As User
               </h2>
-              <p className="text-xs text-slate-400">Live preview calculated by the backend.</p>
+              <p className="text-xs text-muted">Live preview calculated by the backend.</p>
             </div>
 
             {previewLoading ? (
@@ -312,15 +312,15 @@ export default function MenuAccessPage() {
               <EmptyState icon="Eye" title="No preview loaded" description="Select a user on the left to preview their visible sidebar." />
             ) : (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
-                  <span className="text-xs font-semibold text-white">{preview.user?.name}</span>
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-card-2 px-3 py-2">
+                  <span className="text-xs font-semibold text-foreground">{preview.user?.name}</span>
                   {preview.user?.isSuperAdmin && <Badge tone="violet">Super Admin</Badge>}
                   {(preview.roles || []).map((r) => <Badge key={r._id} tone="cyan">{r.name}</Badge>)}
                 </div>
                 {preview.menus?.length ? (
                   <PreviewTree menus={preview.menus} />
                 ) : (
-                  <p className="text-xs text-slate-500">This user sees no menu items in the current project.</p>
+                  <p className="text-xs text-subtle">This user sees no menu items in the current project.</p>
                 )}
               </div>
             )}

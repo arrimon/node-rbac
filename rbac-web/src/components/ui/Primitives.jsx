@@ -6,7 +6,7 @@ import { Icon } from './Icon';
 export function GlassCard({ children, className = '', ...props }) {
   return (
     <div
-      className={`rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl ${className}`}
+      className={`rounded-2xl border border-line bg-card backdrop-blur-xl ${className}`}
       {...props}
     >
       {children}
@@ -17,15 +17,15 @@ export function GlassCard({ children, className = '', ...props }) {
 export function PageHeader({ title, description, icon, actions }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-start gap-3.5">
+      <div className="flex min-w-0 items-start gap-3 sm:gap-3.5">
         {icon && (
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-violet-600/30 to-cyan-500/20 text-violet-200">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-line bg-gradient-to-br from-primary/30 to-accent/20 text-primary-text">
             <Icon name={icon} className="h-5 w-5" />
           </div>
         )}
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">{title}</h1>
-          {description && <p className="mt-0.5 text-sm text-slate-400">{description}</p>}
+        <div className="min-w-0">
+          <h1 className="break-words text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{title}</h1>
+          {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
         </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -45,10 +45,10 @@ export function Button({
   ...props
 }) {
   const variants = {
-    primary: 'bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-lg shadow-violet-950/40 hover:brightness-110',
-    secondary: 'border border-white/10 bg-white/5 text-slate-100 hover:bg-white/10',
-    danger: 'border border-rose-500/30 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25',
-    ghost: 'text-slate-300 hover:bg-white/5 hover:text-white',
+    primary: 'bg-gradient-to-r from-primary to-accent text-on-primary shadow-lg shadow-primary/40 hover:brightness-110',
+    secondary: 'border border-line bg-card text-foreground hover:bg-card-hover',
+    danger: 'border border-danger/30 bg-danger/15 text-danger hover:bg-danger/25',
+    ghost: 'text-muted hover:bg-card hover:text-foreground',
   };
   const sizes = {
     sm: 'px-3 py-1.5 text-xs rounded-xl gap-1.5',
@@ -77,7 +77,7 @@ export function Button({
 export function Input({ className = '', ...props }) {
   return (
     <input
-      className={`w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-violet-400/70 focus:ring-2 focus:ring-violet-500/25 ${className}`}
+      className={`w-full rounded-xl border border-line bg-input px-3.5 py-2.5 text-sm text-foreground placeholder-subtle outline-none transition focus:border-primary/70 focus:ring-2 focus:ring-primary/25 ${className}`}
       {...props}
     />
   );
@@ -86,7 +86,7 @@ export function Input({ className = '', ...props }) {
 export function Select({ className = '', children, ...props }) {
   return (
     <select
-      className={`w-full rounded-xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-violet-400/70 focus:ring-2 focus:ring-violet-500/25 ${className}`}
+      className={`w-full rounded-xl border border-line bg-input px-3.5 py-2.5 text-sm text-foreground outline-none transition focus:border-primary/70 focus:ring-2 focus:ring-primary/25 ${className}`}
       {...props}
     >
       {children}
@@ -97,7 +97,7 @@ export function Select({ className = '', children, ...props }) {
 export function Textarea({ className = '', ...props }) {
   return (
     <textarea
-      className={`w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-violet-400/70 focus:ring-2 focus:ring-violet-500/25 ${className}`}
+      className={`w-full rounded-xl border border-line bg-input px-3.5 py-2.5 text-sm text-foreground placeholder-subtle outline-none transition focus:border-primary/70 focus:ring-2 focus:ring-primary/25 ${className}`}
       {...props}
     />
   );
@@ -106,21 +106,21 @@ export function Textarea({ className = '', ...props }) {
 export function Field({ label, hint, children }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-xs font-medium text-slate-300">{label}</span>
+      <span className="text-xs font-medium text-muted">{label}</span>
       {children}
-      {hint && <span className="block text-xs text-slate-500">{hint}</span>}
+      {hint && <span className="block text-xs text-subtle">{hint}</span>}
     </label>
   );
 }
 
 export function Badge({ children, tone = 'slate', className = '' }) {
   const tones = {
-    slate: 'border-white/10 bg-white/5 text-slate-300',
-    violet: 'border-violet-400/30 bg-violet-500/15 text-violet-200',
-    cyan: 'border-cyan-400/30 bg-cyan-500/15 text-cyan-200',
-    emerald: 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200',
-    amber: 'border-amber-400/30 bg-amber-500/15 text-amber-200',
-    rose: 'border-rose-400/30 bg-rose-500/15 text-rose-200',
+    slate: 'border-line bg-card text-muted',
+    violet: 'border-primary/30 bg-primary/15 text-primary-text',
+    cyan: 'border-accent/30 bg-accent/15 text-accent-text',
+    emerald: 'border-success/30 bg-success/15 text-success',
+    amber: 'border-warning/30 bg-warning/15 text-warning',
+    rose: 'border-danger/30 bg-danger/15 text-danger',
   };
   return (
     <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${tones[tone]} ${className}`}>
@@ -138,16 +138,16 @@ export function Switch({ checked, onChange, disabled = false, label }) {
       aria-label={label}
       disabled={disabled}
       onClick={() => !disabled && onChange?.(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition focus:outline-none focus:ring-2 focus:ring-violet-400/40 disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40 ${
         checked
-          ? 'border-cyan-400/40 bg-gradient-to-r from-violet-600 to-cyan-500'
-          : 'border-white/15 bg-white/10'
+          ? 'border-accent/40 bg-gradient-to-r from-primary to-accent'
+          : 'border-line bg-card-hover'
       }`}
     >
       <motion.span
         layout
         transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-        className={`h-4 w-4 rounded-full bg-white shadow ${checked ? 'ml-6' : 'ml-1'}`}
+        className={`h-4 w-4 rounded-full bg-on-primary shadow ${checked ? 'ml-6' : 'ml-1'}`}
       />
     </button>
   );
@@ -155,12 +155,12 @@ export function Switch({ checked, onChange, disabled = false, label }) {
 
 export function EmptyState({ icon = 'Layers', title = 'Nothing here yet', description, action }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-12 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-slate-400">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-card-2 px-6 py-12 text-center">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-card text-muted">
         <Icon name={icon} className="h-5 w-5" />
       </div>
-      <h3 className="mt-3 text-sm font-medium text-white">{title}</h3>
-      {description && <p className="mt-1 max-w-sm text-xs text-slate-400">{description}</p>}
+      <h3 className="mt-3 text-sm font-medium text-foreground">{title}</h3>
+      {description && <p className="mt-1 max-w-sm text-xs text-muted">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -168,9 +168,9 @@ export function EmptyState({ icon = 'Layers', title = 'Nothing here yet', descri
 
 export function ErrorState({ message = 'Something went wrong', onRetry }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-rose-500/20 bg-rose-500/5 px-6 py-10 text-center">
-      <Icon name="AlertTriangle" className="h-6 w-6 text-rose-400" />
-      <p className="mt-2 text-sm text-rose-200">{message}</p>
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-danger/20 bg-danger/5 px-6 py-10 text-center">
+      <Icon name="AlertTriangle" className="h-6 w-6 text-danger" />
+      <p className="mt-2 text-sm text-danger">{message}</p>
       {onRetry && (
         <Button variant="secondary" size="sm" icon="RefreshCw" onClick={onRetry} className="mt-4">
           Retry
@@ -184,7 +184,7 @@ export function SkeletonRows({ rows = 5 }) {
   return (
     <div className="space-y-2.5 p-4">
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-11 animate-pulse rounded-xl bg-white/[0.05]" />
+        <div key={i} className="h-11 animate-pulse rounded-xl bg-card" />
       ))}
     </div>
   );

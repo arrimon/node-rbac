@@ -13,22 +13,22 @@ async function DashboardAuthLoader({ children }) {
 
   if (!result.ok) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-950 p-6 text-slate-100">
-        <div className="max-w-md rounded-3xl border border-white/10 bg-white/[0.04] p-8 text-center backdrop-blur-xl">
-          <h1 className="text-xl font-bold text-white">Unable to reach API</h1>
-          <p className="mt-2 text-sm text-slate-400">
+      <main className="flex min-h-screen items-center justify-center bg-background p-6 text-foreground">
+        <div className="max-w-md rounded-3xl border border-line bg-card p-8 text-center backdrop-blur-xl">
+          <h1 className="text-xl font-bold text-foreground">Unable to reach API</h1>
+          <p className="mt-2 text-sm text-muted">
             {result.data?.message || 'Make sure node-rbac-api is running and MongoDB is seeded.'}
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
               href="/welcome"
-              className="rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2 text-sm font-medium text-white"
+              className="rounded-xl bg-gradient-to-r from-primary to-accent px-4 py-2 text-sm font-medium text-on-primary"
             >
               Retry
             </Link>
             <Link
               href="/login"
-              className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-200 hover:bg-white/10"
+              className="rounded-xl border border-line bg-card px-4 py-2 text-sm text-foreground hover:bg-card-hover"
             >
               Sign In
             </Link>
@@ -43,18 +43,18 @@ async function DashboardAuthLoader({ children }) {
 
 function ShellFallback() {
   return (
-    <div className="flex min-h-screen bg-slate-950 text-white">
-      <div className="hidden w-64 shrink-0 border-r border-white/[0.08] p-4 lg:block">
-        <div className="h-10 animate-pulse rounded-xl bg-white/[0.06]" />
+    <div className="flex min-h-screen bg-background text-foreground">
+      <div className="hidden w-[244px] shrink-0 border-r border-line p-4 lg:block">
+        <div className="h-10 animate-pulse rounded-xl bg-card-hover" />
         <div className="mt-6 space-y-2.5">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-9 animate-pulse rounded-xl bg-white/[0.04]" />
+            <div key={i} className="h-9 animate-pulse rounded-xl bg-card" />
           ))}
         </div>
       </div>
-      <div className="flex-1 p-6">
-        <div className="h-10 w-48 animate-pulse rounded-xl bg-white/[0.06]" />
-        <div className="mt-6 h-48 animate-pulse rounded-3xl bg-white/[0.04]" />
+      <div className="flex-1 p-4 sm:p-5">
+        <div className="h-10 w-48 animate-pulse rounded-xl bg-card-hover" />
+        <div className="mt-6 h-48 animate-pulse rounded-3xl bg-card" />
       </div>
     </div>
   );

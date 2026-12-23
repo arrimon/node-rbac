@@ -160,11 +160,11 @@ export default function UsersPage() {
       label: 'User',
       render: (u) => (
         <div>
-          <p className="font-medium text-white flex items-center gap-2">
+          <p className="font-medium text-foreground flex items-center gap-2">
             {u.name}
             {u.isSuperAdmin && <Badge tone="violet">Super Admin</Badge>}
           </p>
-          <p className="text-xs text-slate-400">{u.email}</p>
+          <p className="text-xs text-muted">{u.email}</p>
         </div>
       ),
     },
@@ -176,7 +176,7 @@ export default function UsersPage() {
           {(u.membership?.roles || []).length > 0 ? (
             u.membership.roles.map((r) => <Badge key={r._id} tone="cyan">{r.name}</Badge>)
           ) : (
-            <span className="text-xs text-slate-500">No project role</span>
+            <span className="text-xs text-subtle">No project role</span>
           )}
         </div>
       ),
@@ -195,7 +195,7 @@ export default function UsersPage() {
           <Can permission="user.manage">
             <Link
               href={`/settings/user-access?userId=${u._id}`}
-              className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs text-cyan-200 transition hover:bg-white/10"
+              className="rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs text-accent-text transition hover:bg-card-hover"
             >
               Access
             </Link>
@@ -216,7 +216,7 @@ export default function UsersPage() {
                 variant="ghost"
                 size="sm"
                 icon="Ban"
-                className="text-rose-300 hover:bg-rose-500/15 hover:text-rose-200"
+                className="text-danger hover:bg-danger/15 hover:text-danger"
                 onClick={() => setDeactivateTarget(u)}
                 aria-label="Deactivate user"
               />
@@ -253,7 +253,7 @@ export default function UsersPage() {
           pagination={pagination}
           onPageChange={setPage}
           toolbarExtra={
-            <label className="flex items-center gap-2 text-xs text-slate-400">
+            <label className="flex items-center gap-2 text-xs text-muted">
               <Switch checked={includeInactive} onChange={(v) => { setIncludeInactive(v); setPage(1); }} label="Show inactive" />
               Show inactive
             </label>
@@ -290,7 +290,7 @@ export default function UsersPage() {
                 </Field>
                 {roles.length > 0 && (
                   <div className="space-y-1.5">
-                    <span className="text-xs font-medium text-slate-300">Assign Roles (current project)</span>
+                    <span className="text-xs font-medium text-muted">Assign Roles (current project)</span>
                     <div className="flex flex-wrap gap-2">
                       {roles.map((r) => {
                         const checked = form.roleIds.includes(r._id);
@@ -306,8 +306,8 @@ export default function UsersPage() {
                             }))}
                             className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                               checked
-                                ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-100'
-                                : 'border-white/10 bg-white/[0.03] text-slate-400 hover:bg-white/[0.07]'
+                                ? 'border-accent/50 bg-accent/20 text-accent-text'
+                                : 'border-line bg-card-2 text-muted hover:bg-card-hover'
                             }`}
                           >
                             {r.name}
@@ -320,10 +320,10 @@ export default function UsersPage() {
               </>
             )}
             {isSuperAdmin && (
-              <div className="flex items-center justify-between rounded-xl border border-violet-500/20 bg-violet-500/5 px-4 py-3">
+              <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
                 <div>
-                  <p className="text-xs font-medium text-violet-200">Super Admin</p>
-                  <p className="text-[11px] text-slate-400">Grants all active permissions across all projects</p>
+                  <p className="text-xs font-medium text-primary-text">Super Admin</p>
+                  <p className="text-[11px] text-muted">Grants all active permissions across all projects</p>
                 </div>
                 <Switch
                   checked={form.isSuperAdmin}

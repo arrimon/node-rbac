@@ -143,7 +143,7 @@ function UserAccessContent() {
         }
       />
 
-      <GlassCard className="p-5">
+      <GlassCard className="p-4 sm:p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="w-full sm:max-w-md">
             <Field label="Select User">
@@ -158,7 +158,7 @@ function UserAccessContent() {
             </Field>
           </div>
           {selectedUserId && (
-            <div className="flex items-center gap-2 text-xs text-slate-300">
+            <div className="flex items-center gap-2 text-xs text-muted">
               <Switch checked={isActive} onChange={setIsActive} label="Project membership active" />
               Membership active
             </div>
@@ -167,7 +167,7 @@ function UserAccessContent() {
       </GlassCard>
 
       {!selectedUserId ? (
-        <GlassCard className="p-8">
+        <GlassCard className="p-5 sm:p-8">
           <EmptyState icon="UserCog" title="No user selected" description="Pick a user above to manage their project roles, overrides, and effective access." />
         </GlassCard>
       ) : loading ? (
@@ -177,11 +177,11 @@ function UserAccessContent() {
           {/* Editor column */}
           <div className="space-y-6 lg:col-span-3">
             {/* Roles */}
-            <GlassCard className="p-5 space-y-3">
-              <h2 className="text-sm font-semibold text-white">Assigned Roles</h2>
+            <GlassCard className="p-4 space-y-3 sm:p-5">
+              <h2 className="text-sm font-semibold text-foreground">Assigned Roles</h2>
               <div className="flex flex-wrap gap-2">
                 {roles.length === 0 ? (
-                  <p className="text-xs text-slate-500">No active roles in this project.</p>
+                  <p className="text-xs text-subtle">No active roles in this project.</p>
                 ) : (
                   roles.map((r) => {
                     const checked = roleIds.includes(String(r._id));
@@ -194,8 +194,8 @@ function UserAccessContent() {
                         ))}
                         className={`rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
                           checked
-                            ? 'border-cyan-400/50 bg-gradient-to-r from-violet-600/25 to-cyan-500/25 text-white'
-                            : 'border-white/10 bg-white/[0.03] text-slate-400 hover:bg-white/[0.07]'
+                            ? 'border-accent/50 bg-gradient-to-r from-primary/25 to-accent/25 text-foreground'
+                            : 'border-line bg-card-2 text-muted hover:bg-card-hover'
                         }`}
                       >
                         {r.name}
@@ -207,10 +207,10 @@ function UserAccessContent() {
             </GlassCard>
 
             {/* Extra Allow with optional expiry */}
-            <GlassCard className="p-5 space-y-4">
+            <GlassCard className="p-4 space-y-4 sm:p-5">
               <div>
-                <h2 className="text-sm font-semibold text-emerald-300">Extra Allow (Optional Expiry)</h2>
-                <p className="text-xs text-slate-400">Grants permissions beyond assigned roles. Leave expiry empty for permanent allow.</p>
+                <h2 className="text-sm font-semibold text-success">Extra Allow (Optional Expiry)</h2>
+                <p className="text-xs text-muted">Grants permissions beyond assigned roles. Leave expiry empty for permanent allow.</p>
               </div>
               <div className="grid gap-2 sm:grid-cols-[1fr_190px_auto]">
                 <Select value={newAllowKey} onChange={(e) => setNewAllowKey(e.target.value)}>
@@ -229,14 +229,14 @@ function UserAccessContent() {
               </div>
 
               {allowList.length === 0 ? (
-                <p className="text-xs text-slate-500">No extra allow overrides.</p>
+                <p className="text-xs text-subtle">No extra allow overrides.</p>
               ) : (
                 <div className="space-y-2">
                   {allowList.map((item) => (
-                    <div key={item.key} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-xs">
-                      <span className="font-mono text-emerald-200">{item.key}</span>
+                    <div key={item.key} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-success/20 bg-success/5 px-3 py-2 text-xs">
+                      <span className="font-mono text-success">{item.key}</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-slate-400">{item.expiresAt ? `Expires ${item.expiresAt.replace('T', ' ')}` : 'Permanent'}</span>
+                        <span className="text-muted">{item.expiresAt ? `Expires ${item.expiresAt.replace('T', ' ')}` : 'Permanent'}</span>
                         <Button
                           variant="ghost"
                           size="sm"
@@ -252,10 +252,10 @@ function UserAccessContent() {
             </GlassCard>
 
             {/* Explicit Deny */}
-            <GlassCard className="p-5 space-y-4">
+            <GlassCard className="p-4 space-y-4 sm:p-5">
               <div>
-                <h2 className="text-sm font-semibold text-rose-300">Explicit Deny (Always Wins)</h2>
-                <p className="text-xs text-slate-400">Blocks permissions even if granted by a role or allow override.</p>
+                <h2 className="text-sm font-semibold text-danger">Explicit Deny (Always Wins)</h2>
+                <p className="text-xs text-muted">Blocks permissions even if granted by a role or allow override.</p>
               </div>
               <div className="flex gap-2">
                 <Select value={newDenyKey} onChange={(e) => setNewDenyKey(e.target.value)}>
@@ -268,13 +268,13 @@ function UserAccessContent() {
               </div>
 
               {denyList.length === 0 ? (
-                <p className="text-xs text-slate-500">No explicit denies.</p>
+                <p className="text-xs text-subtle">No explicit denies.</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {denyList.map((key) => (
                     <span
                       key={key}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 font-mono text-xs text-rose-200"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-danger/30 bg-danger/10 px-3 py-1 font-mono text-xs text-danger"
                     >
                       {key}
                       <button
@@ -293,24 +293,24 @@ function UserAccessContent() {
           </div>
 
           {/* Effective permission preview */}
-          <GlassCard className="p-5 lg:col-span-2 space-y-4">
+          <GlassCard className="p-4 lg:col-span-2 space-y-4 sm:p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-white">Effective Access Preview</h2>
+              <h2 className="text-sm font-semibold text-foreground">Effective Access Preview</h2>
               <Badge tone="cyan">{effective?.effective?.length || 0} granted</Badge>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted">
               Calculated server-side: roles + active allow − deny.
             </p>
 
             {effective?.isSuperAdmin && (
-              <div className="rounded-xl border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-xs text-violet-200">
+              <div className="rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-xs text-primary-text">
                 Super Admin holds all active permissions in every project.
               </div>
             )}
 
             <div className="space-y-1.5 max-h-[520px] overflow-y-auto pr-1">
               {Object.entries(effective?.sources || {}).length === 0 ? (
-                <p className="text-xs text-slate-500 py-4 text-center">No active or overridden permissions yet.</p>
+                <p className="text-xs text-subtle py-4 text-center">No active or overridden permissions yet.</p>
               ) : (
                 Object.entries(effective.sources).map(([key, info]) => {
                   const tone = info.source === 'deny'
@@ -325,9 +325,9 @@ function UserAccessContent() {
                   return (
                     <div
                       key={key}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-line-soft bg-card-2 px-3 py-2 text-xs"
                     >
-                      <span className="truncate font-mono text-[11px] text-slate-200">{key}</span>
+                      <span className="truncate font-mono text-[11px] text-foreground">{key}</span>
                       <Badge tone={tone} className="shrink-0 capitalize">
                         {info.source.replace('_', ' ')}
                       </Badge>

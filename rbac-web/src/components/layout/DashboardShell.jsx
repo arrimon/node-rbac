@@ -48,11 +48,11 @@ function ShellInner({ children }) {
   }
 
   return (
-    <div className="relative flex min-h-screen bg-slate-950 text-slate-100">
+    <div className="relative flex min-h-screen bg-background text-foreground">
       {/* Subtle ambient background glows */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-32 -top-32 h-[420px] w-[420px] rounded-full bg-violet-600/[0.12] blur-3xl" />
-        <div className="absolute -bottom-32 -right-32 h-[420px] w-[420px] rounded-full bg-cyan-500/[0.09] blur-3xl" />
+        <div className="absolute -left-32 -top-32 h-[420px] w-[420px] rounded-full bg-primary/[0.12] blur-3xl" />
+        <div className="absolute -bottom-32 -right-32 h-[420px] w-[420px] rounded-full bg-accent/[0.09] blur-3xl" />
       </div>
 
       <Sidebar
@@ -84,9 +84,9 @@ function ShellInner({ children }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, ease: 'easeOut' }}
-          className="flex-1 px-4 py-6 sm:px-6 lg:px-8"
+          className="w-full flex-1 px-3 py-4 sm:px-4 sm:py-5 lg:px-5"
         >
-          <div className="mx-auto w-full max-w-7xl">{children}</div>
+          <div className="w-full min-w-0">{children}</div>
         </motion.main>
       </div>
 

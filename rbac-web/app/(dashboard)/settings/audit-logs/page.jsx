@@ -55,7 +55,7 @@ export default function AuditLogsPage() {
       render: (l) => (
         <div>
           <Badge tone="violet" className="font-mono">{l.action}</Badge>
-          {l.targetType && <p className="mt-1 text-[11px] text-slate-500">{l.targetType}</p>}
+          {l.targetType && <p className="mt-1 text-[11px] text-subtle">{l.targetType}</p>}
         </div>
       ),
     },
@@ -64,15 +64,15 @@ export default function AuditLogsPage() {
       label: 'Actor',
       render: (l) => (
         <div>
-          <p className="text-xs font-medium text-white">{l.actorId?.name || 'System'}</p>
-          <p className="text-[11px] text-slate-400">{l.actorId?.email || ''}</p>
+          <p className="text-xs font-medium text-foreground">{l.actorId?.name || 'System'}</p>
+          <p className="text-[11px] text-muted">{l.actorId?.email || ''}</p>
         </div>
       ),
     },
     {
       key: 'createdAt',
       label: 'Timestamp',
-      render: (l) => <span className="text-xs text-slate-400">{new Date(l.createdAt).toLocaleString()}</span>,
+      render: (l) => <span className="text-xs text-muted">{new Date(l.createdAt).toLocaleString()}</span>,
     },
     {
       key: 'diff',
@@ -144,14 +144,14 @@ export default function AuditLogsPage() {
           {selected && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-rose-300">Before</p>
-                <pre className="max-h-80 overflow-auto rounded-2xl border border-white/10 bg-slate-950/90 p-3 text-[11px] text-slate-300">
+                <p className="text-xs font-semibold uppercase tracking-wider text-danger">Before</p>
+                <pre className="max-h-80 overflow-auto rounded-2xl border border-line bg-surface/90 p-3 text-[11px] text-muted">
                   {JSON.stringify(selected.before ?? null, null, 2)}
                 </pre>
               </div>
               <div className="space-y-1.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">After</p>
-                <pre className="max-h-80 overflow-auto rounded-2xl border border-white/10 bg-slate-950/90 p-3 text-[11px] text-slate-300">
+                <p className="text-xs font-semibold uppercase tracking-wider text-success">After</p>
+                <pre className="max-h-80 overflow-auto rounded-2xl border border-line bg-surface/90 p-3 text-[11px] text-muted">
                   {JSON.stringify(selected.after ?? null, null, 2)}
                 </pre>
               </div>

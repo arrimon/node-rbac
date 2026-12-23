@@ -150,11 +150,11 @@ export default function RolesPage() {
       label: 'Role',
       render: (r) => (
         <div>
-          <p className="font-medium text-white flex items-center gap-2">
+          <p className="font-medium text-foreground flex items-center gap-2">
             {r.name}
             {r.isSystem && <Badge tone="violet">System</Badge>}
           </p>
-          {r.description && <p className="text-xs text-slate-400">{r.description}</p>}
+          {r.description && <p className="text-xs text-muted">{r.description}</p>}
         </div>
       ),
     },
@@ -181,7 +181,7 @@ export default function RolesPage() {
                 variant="ghost"
                 size="sm"
                 icon="Ban"
-                className="text-rose-300 hover:bg-rose-500/15"
+                className="text-danger hover:bg-danger/15"
                 onClick={() => setDeactivateTarget(r)}
                 aria-label="Deactivate role"
               />
@@ -218,7 +218,7 @@ export default function RolesPage() {
           pagination={pagination}
           onPageChange={setPage}
           toolbarExtra={
-            <label className="flex items-center gap-2 text-xs text-slate-400">
+            <label className="flex items-center gap-2 text-xs text-muted">
               <Switch checked={includeInactive} onChange={(v) => { setIncludeInactive(v); setPage(1); }} label="Show inactive" />
               Show inactive
             </label>
@@ -252,7 +252,7 @@ export default function RolesPage() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
                   Permission Matrix ({form.permissions.length} selected)
                 </h3>
               </div>
@@ -262,16 +262,16 @@ export default function RolesPage() {
                   const ownedKeys = perms.filter((p) => isSuperAdmin || can(p.key)).map((p) => p.key);
                   const allOn = ownedKeys.length > 0 && ownedKeys.every((k) => form.permissions.includes(k));
                   return (
-                    <div key={mod} className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+                    <div key={mod} className="rounded-2xl border border-line bg-card-2 p-4">
                       <div className="mb-3 flex items-center justify-between">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-violet-300">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-primary-text">
                           {mod}
                         </span>
                         <button
                           type="button"
                           onClick={() => toggleModule(perms)}
                           disabled={ownedKeys.length === 0}
-                          className="text-xs text-cyan-400 transition hover:underline disabled:opacity-40"
+                          className="text-xs text-accent-text transition hover:underline disabled:opacity-40"
                         >
                           {allOn ? 'Clear module' : 'Select all'}
                         </button>
@@ -285,13 +285,13 @@ export default function RolesPage() {
                               key={p._id}
                               className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs transition ${
                                 checked
-                                  ? 'border-cyan-400/40 bg-cyan-500/10 text-white'
-                                  : 'border-white/[0.07] bg-white/[0.02] text-slate-300'
-                              } ${locked ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer hover:bg-white/[0.06]'}`}
+                                  ? 'border-accent/40 bg-accent/10 text-foreground'
+                                  : 'border-line-soft bg-card-2 text-muted'
+                              } ${locked ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer hover:bg-card-hover'}`}
                             >
                               <div className="min-w-0">
                                 <p className="truncate font-mono text-[11px]">{p.key}</p>
-                                {p.label && <p className="truncate text-[10px] text-slate-400">{p.label}</p>}
+                                {p.label && <p className="truncate text-[10px] text-muted">{p.label}</p>}
                               </div>
                               <Switch
                                 checked={checked}

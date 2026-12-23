@@ -116,11 +116,11 @@ export default function PermissionsPage() {
       label: 'Permission Key',
       render: (p) => (
         <div>
-          <p className="font-mono text-xs text-white flex items-center gap-2">
+          <p className="font-mono text-xs text-foreground flex items-center gap-2">
             {p.key}
             {p.isSystem && <Badge tone="violet">System</Badge>}
           </p>
-          {p.label && <p className="text-xs text-slate-400">{p.label}</p>}
+          {p.label && <p className="text-xs text-muted">{p.label}</p>}
         </div>
       ),
     },
@@ -143,7 +143,7 @@ export default function PermissionsPage() {
                 variant="ghost"
                 size="sm"
                 icon="Ban"
-                className="text-rose-300 hover:bg-rose-500/15"
+                className="text-danger hover:bg-danger/15"
                 onClick={() => setDeactivateTarget(p)}
                 aria-label="Deactivate permission"
               />
@@ -189,7 +189,7 @@ export default function PermissionsPage() {
                 <option value="">All modules</option>
                 {modules.map((m) => <option key={m} value={m}>{m}</option>)}
               </Select>
-              <label className="flex items-center gap-2 text-xs text-slate-400">
+              <label className="flex items-center gap-2 text-xs text-muted">
                 <Switch checked={includeInactive} onChange={(v) => { setIncludeInactive(v); setPage(1); }} label="Show inactive" />
                 Inactive
               </label>
