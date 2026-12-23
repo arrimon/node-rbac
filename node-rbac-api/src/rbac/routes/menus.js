@@ -342,10 +342,9 @@ menuAccessRouter.put('/', authorize('menu.manage'), async (req, res) => {
     const menuIds = [...new Set(updates.map((u) => u.menuId))];
     const roleIds = [...new Set(updates.map((u) => u.roleId))];
 
-    const [menus, roles] = await Promise.all([
-      Menu.find({ _id: { $in: menuIds }, projectId: req.projectId }).session(session),
-      Role.find({ _id: { $in: roleIds }, projectId: req.projectId, isActive: true }).session(session),
-    ]);
+    // Operations inside one transaction must run one at a time
+    const menus = await Menu.find({ _id: { $in: menuIds }, projectId: req.projectId }).session(session);
+    const roles = await Role.find({ _id: { $in: roleIds }, projectId: req.projectId, isActive: true }).session(session);
 
     const menuMap = new Map(menus.map((m) => [String(m._id), m]));
     const roleMap = new Map(roles.map((r) => [String(r._id), r]));
@@ -412,10 +411,8 @@ menuAccessRouter.put('/user-override', authorize('menu.manage'), async (req, res
   await assertUserInScope(req, userId);
 
   const saved = await withTransaction(async (session) => {
-    const [targetUser, menu] = await Promise.all([
-      User.findById(userId).select('-passwordHash').session(session),
-      Menu.findOne({ _id: menuId, projectId: req.projectId }).session(session),
-    ]);
+    const targetUser = await User.findById(userId).select('-passwordHash').session(session);
+    const menu = await Menu.findOne({ _id: menuId, projectId: req.projectId }).session(session);
     assertCanModifyUser(req, targetUser);
     if (!menu) fail(404, 'Menu not found', 'MENU_NOT_FOUND');
 

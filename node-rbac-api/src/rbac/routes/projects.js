@@ -4,6 +4,7 @@ import { Project, Permission } from '../../models.js';
 import { auth, requireProjectMembership } from '../../auth.js';
 import { requireSuperAdmin } from '../guards.js';
 import { SYSTEM_PERMISSIONS } from '../constants.js';
+import { createDefaultMenus } from '../defaultMenus.js';
 import { withTransaction, writeAuditLog } from '../transactions.js';
 import {
   assertObjectId,
@@ -28,6 +29,15 @@ const updateProjectSchema = z.object({
   description: z.string().trim().max(300).optional(),
   isActive: z.boolean().optional(),
 });
+
+// Deactivating or renaming the server's own project would lock everyone out
+function assertNotDefaultProject(req, project, changes) {
+  const isDefault = String(project._id) === String(req.app.locals.projectId);
+  const breaks = changes.isActive === false || (changes.key && changes.key !== project.key);
+  if (isDefault && breaks) {
+    fail(409, 'The default project cannot be deactivated or renamed', 'DEFAULT_PROJECT_PROTECTED');
+  }
+}
 
 // Only super admins manage projects
 projectsRouter.use(auth, requireSuperAdmin, requireProjectMembership);
@@ -73,6 +83,7 @@ projectsRouter.post('/', async (req, res) => {
       isActive: true,
     }));
     await Permission.insertMany(permDocs, { session });
+    await createDefaultMenus(project._id, { session });
     await writeAuditLog(req, {
       action: 'project.create',
       targetType: 'Project',
@@ -94,6 +105,7 @@ projectsRouter.put('/:id', async (req, res) => {
   const updated = await withTransaction(async (session) => {
     const project = await Project.findById(req.params.id).session(session);
     if (!project) fail(404, 'Project not found', 'PROJECT_NOT_FOUND');
+    assertNotDefaultProject(req, project, data);
     const before = project.toObject();
     project.set(data);
     await project.save({ session });
@@ -117,6 +129,7 @@ projectsRouter.patch('/:id/deactivate', async (req, res) => {
   const updated = await withTransaction(async (session) => {
     const project = await Project.findById(req.params.id).session(session);
     if (!project) fail(404, 'Project not found', 'PROJECT_NOT_FOUND');
+    assertNotDefaultProject(req, project, { isActive: false });
     const before = project.toObject();
     project.isActive = false;
     await project.save({ session });
@@ -140,6 +153,7 @@ projectsRouter.delete('/:id', async (req, res) => {
   const updated = await withTransaction(async (session) => {
     const project = await Project.findById(req.params.id).session(session);
     if (!project) fail(404, 'Project not found', 'PROJECT_NOT_FOUND');
+    assertNotDefaultProject(req, project, { isActive: false });
     const before = project.toObject();
     project.isActive = false;
     await project.save({ session });

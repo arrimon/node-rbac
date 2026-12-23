@@ -15,9 +15,15 @@ import { fail } from '../../errors.js';
 
 export const permissionsRouter = Router();
 
+// The form sends an empty string when the field is left blank
+const moduleSchema = z.preprocess(
+  (value) => (value === '' ? undefined : value),
+  z.string().trim().toLowerCase().min(2).max(50).optional(),
+);
+
 const createPermissionSchema = z.object({
   key: permissionKeySchema,
-  module: z.string().trim().toLowerCase().min(2).max(50).optional(),
+  module: moduleSchema,
   label: z.string().trim().max(120).optional().default(''),
   description: z.string().trim().max(300).optional().default(''),
 });
@@ -25,7 +31,7 @@ const createPermissionSchema = z.object({
 const updatePermissionSchema = z.object({
   label: z.string().trim().max(120).optional(),
   description: z.string().trim().max(300).optional(),
-  module: z.string().trim().toLowerCase().min(2).max(50).optional(),
+  module: moduleSchema,
   isActive: z.boolean().optional(),
 });
 

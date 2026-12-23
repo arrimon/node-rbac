@@ -4,49 +4,10 @@ import { Project, User, Permission, Role, Menu, Membership } from './models.js';
 import { loadConfig } from './config.js';
 import { assertReplicaSet } from './db.js';
 import { SYSTEM_PERMISSIONS } from './rbac/constants.js';
-import { buildMenuPermissionKey, ensureMenuPermission } from './rbac/menus.js';
+import { ensureMenuPermission } from './rbac/menus.js';
+import { createDefaultMenus } from './rbac/defaultMenus.js';
 
 const config = loadConfig();
-
-const DEFAULT_MENUS = [
-  {
-    slug: 'welcome',
-    title: 'Welcome',
-    path: '/welcome',
-    icon: 'Sparkles',
-    order: 0,
-    isSystem: true,
-    permission: 'menu.welcome.view',
-  },
-  {
-    slug: 'products',
-    title: 'Products',
-    path: '/products',
-    icon: 'Package',
-    order: 10,
-    isSystem: false,
-    permission: 'menu.products.view',
-  },
-  {
-    slug: 'settings',
-    title: 'Settings',
-    path: '',
-    icon: 'Settings',
-    order: 100,
-    isSystem: true,
-    permission: 'menu.settings.view',
-    children: [
-      { slug: 'settings-users', title: 'Users', path: '/settings/users', icon: 'Users', order: 10, isSystem: true, permission: 'menu.settings_users.view' },
-      { slug: 'settings-roles', title: 'Roles', path: '/settings/roles', icon: 'Shield', order: 20, isSystem: true, permission: 'menu.settings_roles.view' },
-      { slug: 'settings-permissions', title: 'Permissions', path: '/settings/permissions', icon: 'KeyRound', order: 30, isSystem: true, permission: 'menu.settings_permissions.view' },
-      { slug: 'settings-menus', title: 'Menus', path: '/settings/menus', icon: 'ListTree', order: 40, isSystem: true, permission: 'menu.settings_menus.view' },
-      { slug: 'settings-menu-access', title: 'Menu Access', path: '/settings/menu-access', icon: 'ToggleRight', order: 50, isSystem: true, permission: 'menu.settings_menu_access.view' },
-      { slug: 'settings-user-access', title: 'User Access', path: '/settings/user-access', icon: 'UserCog', order: 60, isSystem: true, permission: 'menu.settings_user_access.view' },
-      { slug: 'settings-projects', title: 'Projects', path: '/settings/projects', icon: 'FolderKanban', order: 70, isSystem: true, permission: 'menu.settings_projects.view' },
-      { slug: 'settings-audit-logs', title: 'Audit Logs', path: '/settings/audit-logs', icon: 'ScrollText', order: 80, isSystem: true, permission: 'menu.settings_audit_logs.view' },
-    ],
-  },
-];
 
 const save = (Model, filter, data = {}) => Model.findOneAndUpdate(
   filter,
@@ -97,34 +58,11 @@ export async function runSeed({
   }
 
   // 2. Menus + automatic menu.<slug>.view permissions
-  for (const def of DEFAULT_MENUS) {
-    const parentPermission = def.permission || buildMenuPermissionKey(def.slug);
-    const parentDoc = await save(Menu, { projectId: project._id, slug: def.slug }, {
-      parentId: null,
-      title: def.title,
-      path: def.path,
-      icon: def.icon,
-      permission: parentPermission,
-      order: def.order,
-      isSystem: def.isSystem,
-      isActive: true,
-    });
-    await ensureMenuPermission(project._id, parentDoc);
+  await createDefaultMenus(project._id, { includeSample: true });
 
-    for (const child of def.children || []) {
-      const childPermission = child.permission || buildMenuPermissionKey(child.slug);
-      const childDoc = await save(Menu, { projectId: project._id, slug: child.slug }, {
-        parentId: parentDoc._id,
-        title: child.title,
-        path: child.path,
-        icon: child.icon,
-        permission: childPermission,
-        order: child.order,
-        isSystem: child.isSystem,
-        isActive: true,
-      });
-      await ensureMenuPermission(project._id, childDoc);
-    }
+  // Projects created earlier without any menu get the defaults too
+  for (const other of await Project.find({ _id: { $ne: project._id } })) {
+    if (!(await Menu.exists({ projectId: other._id }))) await createDefaultMenus(other._id);
   }
 
   // 3. Default roles (safe to re-run — never overwrites customized permissions)
