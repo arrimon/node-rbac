@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
 import { Project, User, Permission, Role, Menu, Membership } from './models.js';
 import { loadConfig } from './config.js';
+import { assertReplicaSet } from './db.js';
 import { SYSTEM_PERMISSIONS } from './rbac/constants.js';
 import { buildMenuPermissionKey, ensureMenuPermission } from './rbac/menus.js';
 
@@ -67,6 +68,7 @@ export async function runSeed({
   if (mongoose.connection.readyState === 0) {
     await mongoose.connect(mongoUrl);
   }
+  await assertReplicaSet(mongoose.connection);
 
   const project = await save(Project, { key: projectKey }, {
     name: projectName,

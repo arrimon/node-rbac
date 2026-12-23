@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { loadConfig } from './config.js';
 import { Project } from './models.js';
 import { createApp } from './app.js';
+import { assertReplicaSet } from './db.js';
 
 const config = loadConfig();
 if (!config.mongoUrl) {
@@ -9,6 +10,7 @@ if (!config.mongoUrl) {
 }
 
 await mongoose.connect(config.mongoUrl);
+await assertReplicaSet(mongoose.connection);
 const project = await Project.findOne({ key: config.projectKey });
 if (!project) {
   throw new Error(`Project "${config.projectKey}" not found. Run the seed script first.`);
