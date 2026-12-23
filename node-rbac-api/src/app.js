@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import { loadConfig } from './config.js';
 import { login, logout, auth } from './auth.js';
 import { admin } from './admin.js';
+import { register, registerStatus } from './register.js';
 import { meRouter } from './rbac/routes/me.js';
 import { checkRouter } from './rbac/routes/check.js';
 import { errorHandler, notFoundHandler } from './errors.js';
@@ -28,6 +29,8 @@ export function createApp({ projectId = null, projectKey = '', config = loadConf
 
   app.post('/login', limiters.login, login);
   app.post('/logout', limiters.api, auth, logout);
+  app.get('/register/status', registerStatus);
+  app.post('/register', limiters.register, register);
 
   // Each limiter is mounted only on its own paths
   app.use(['/me', '/admin'], limiters.api);

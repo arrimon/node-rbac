@@ -12,6 +12,7 @@ export function loadConfig(env = process.env) {
     projectName: (env.PROJECT_NAME || 'Inventory').trim(),
     corsOrigin: env.CORS_ORIGIN || '',
     serviceApiKey: env.SERVICE_API_KEY || '',
+    allowRegistration: env.ALLOW_REGISTRATION === 'true',
     proxySecret: env.PROXY_SECRET || '',
     trustProxy: toInt(env.TRUST_PROXY, 0),
     sessionTtlHours: toInt(env.SESSION_TTL_HOURS, 8),
