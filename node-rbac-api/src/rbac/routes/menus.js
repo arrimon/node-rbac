@@ -13,6 +13,7 @@ import {
   assertCanModifyUser,
   assertNotSelfAccessChange,
   assertPermissionsValidAndOwned,
+  assertUserInScope,
 } from '../guards.js';
 import { withTransaction, writeAuditLog } from '../transactions.js';
 import {
@@ -408,6 +409,7 @@ const userOverrideSchema = z.object({
 menuAccessRouter.put('/user-override', authorize('menu.manage'), async (req, res) => {
   const { userId, menuId, mode, expiresAt } = userOverrideSchema.parse(req.body);
   assertNotSelfAccessChange(req, userId);
+  await assertUserInScope(req, userId);
 
   const saved = await withTransaction(async (session) => {
     const [targetUser, menu] = await Promise.all([

@@ -97,10 +97,14 @@ meRouter.get('/me/dashboard', auth, resolveProject, async (req, res) => {
   const isSuper = Boolean(req.user.isSuperAdmin);
   const stats = {};
   const tasks = [];
+  // Non-super-admins only get counts for their own project
+  const memberIds = isSuper
+    ? null
+    : await Membership.find({ projectId: req.projectId }).distinct('userId');
 
   if (isSuper || perms.has('user.view') || perms.has('user.manage')) {
     tasks.push(
-      User.countDocuments({ isActive: true }).then((count) => { stats.activeUsers = count; }),
+      User.countDocuments({ isActive: true, ...(memberIds && { _id: { $in: memberIds } }) }).then((count) => { stats.activeUsers = count; }),
     );
   }
   if (isSuper || perms.has('role.view') || perms.has('role.manage')) {
@@ -125,7 +129,7 @@ meRouter.get('/me/dashboard', auth, resolveProject, async (req, res) => {
   }
   if (isSuper || perms.has('user.manage')) {
     tasks.push(
-      Session.countDocuments({ expiresAt: { $gt: new Date() } }).then((count) => { stats.activeSessions = count; }),
+      Session.countDocuments({ expiresAt: { $gt: new Date() }, ...(memberIds && { userId: { $in: memberIds } }) }).then((count) => { stats.activeSessions = count; }),
     );
   }
 

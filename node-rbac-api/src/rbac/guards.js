@@ -1,4 +1,4 @@
-import { Permission, User, Session } from '../models.js';
+import { Permission, User, Session, Membership } from '../models.js';
 import { getPermissions } from '../permissions.js';
 import { fail } from '../errors.js';
 
@@ -69,18 +69,37 @@ export function assertNotSelfAccessChange(req, targetUserId) {
 }
 
 /**
- * Non-super-admins cannot reset the password of someone with permissions they lack.
+ * Non-super-admins only see and manage users who belong to the current project.
  */
-export async function assertCanResetPassword(req, targetUser, projectId = req.projectId) {
-  assertCanModifyUser(req, targetUser);
-  if (req.user?.isSuperAdmin) return;
+export async function assertUserInScope(req, userId) {
+  if (req.user?.isSuperAdmin || String(req.userId) === String(userId)) return;
+  const member = await Membership.exists({ userId, projectId: req.projectId });
+  if (!member) fail(404, 'User not found', 'USER_NOT_FOUND');
+}
 
-  const actorPerms = req.perms || await getPermissions(req.userId, projectId);
-  const targetPerms = await getPermissions(targetUser._id, projectId);
-  for (const key of targetPerms) {
-    if (!actorPerms.has(key)) {
-      fail(403, 'You cannot reset the password of a user with more permissions than you', 'HIGHER_PRIVILEGE_TARGET');
-    }
+/**
+ * Accounts are shared by all projects, so account-level actions (update,
+ * deactivate, password reset) require equal or higher rights in EVERY project
+ * the target belongs to, not only the current one.
+ */
+export async function assertCanManageAccount(req, targetUser) {
+  assertCanModifyUser(req, targetUser);
+  if (req.user?.isSuperAdmin || String(req.userId) === String(targetUser._id)) return;
+  await assertUserInScope(req, targetUser._id);
+
+  const deny = () => fail(403, 'This user has access that you do not have, ask a super admin', 'HIGHER_PRIVILEGE_TARGET');
+  const memberships = await Membership.find({ userId: targetUser._id }).select('projectId').lean();
+
+  for (const { projectId } of memberships) {
+    const [actorMember, actorPerms, targetPerms] = await Promise.all([
+      Membership.exists({ userId: req.userId, projectId, isActive: true }),
+      getPermissions(req.userId, projectId),
+      getPermissions(targetUser._id, projectId),
+    ]);
+    if (!actorMember) deny();
+    const otherProject = String(projectId) !== String(req.projectId);
+    if (otherProject && !actorPerms.has('user.manage')) deny();
+    if ([...targetPerms].some((key) => !actorPerms.has(key))) deny();
   }
 }
 

@@ -6,6 +6,7 @@ import {
   assertCanModifyUser,
   assertNotSelfAccessChange,
   assertPermissionsValidAndOwned,
+  assertUserInScope,
 } from '../guards.js';
 import { withTransaction, writeAuditLog } from '../transactions.js';
 import {
@@ -76,6 +77,7 @@ membershipsRouter.get('/:id', authorize(['user.view', 'user.manage']), async (re
 membershipsRouter.post('/', authorize('user.manage'), async (req, res) => {
   const data = upsertMembershipSchema.parse(req.body);
   assertNotSelfAccessChange(req, data.userId);
+  await assertUserInScope(req, data.userId);
 
   const saved = await withTransaction(async (session) => {
     const targetUser = await User.findById(data.userId).select('-passwordHash').session(session);

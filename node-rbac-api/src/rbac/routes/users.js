@@ -6,11 +6,12 @@ import { auth, authorize, requireProjectMembership, resolveProject } from '../..
 import { getEffectiveAccess } from '../../permissions.js';
 import { getVisibleMenusForUser } from '../menus.js';
 import {
+  assertCanManageAccount,
   assertCanModifyUser,
-  assertCanResetPassword,
   assertNotLastActiveSuperAdmin,
   assertNotSelfAccessChange,
   assertPermissionsValidAndOwned,
+  assertUserInScope,
   revokeUserSessions,
 } from '../guards.js';
 import { withTransaction, writeAuditLog } from '../transactions.js';
@@ -61,6 +62,9 @@ usersRouter.use(auth, resolveProject, requireProjectMembership);
 usersRouter.get('/', authorize(['user.view', 'user.manage', 'menu.manage']), async (req, res) => {
   const { page, limit, skip, search, includeInactive, isActive } = parsePagination(req.query);
   const filter = {};
+  if (!req.user?.isSuperAdmin) {
+    filter._id = { $in: await Membership.find({ projectId: req.projectId }).distinct('userId') };
+  }
   if (typeof isActive === 'boolean') {
     filter.isActive = isActive;
   } else if (!includeInactive) {
@@ -111,6 +115,7 @@ usersRouter.get('/', authorize(['user.view', 'user.manage', 'menu.manage']), asy
 
 usersRouter.get('/:id', authorize(['user.view', 'user.manage']), async (req, res) => {
   assertObjectId(req.params.id, 'user ID');
+  await assertUserInScope(req, req.params.id);
   const user = await User.findById(req.params.id).select('-passwordHash').lean();
   if (!user) fail(404, 'User not found', 'USER_NOT_FOUND');
 
@@ -148,16 +153,14 @@ usersRouter.post('/', authorize('user.manage'), async (req, res) => {
       isSuperAdmin: data.isSuperAdmin,
     }], { session });
 
-    if (uniqueRoleIds.length) {
-      await Membership.create([{
-        userId: user._id,
-        projectId: req.projectId,
-        roleIds: uniqueRoleIds,
-        allow: [],
-        deny: [],
-        isActive: true,
-      }], { session });
-    }
+    await Membership.create([{
+      userId: user._id,
+      projectId: req.projectId,
+      roleIds: uniqueRoleIds,
+      allow: [],
+      deny: [],
+      isActive: true,
+    }], { session });
 
     await writeAuditLog(req, {
       action: 'user.create',
@@ -183,7 +186,7 @@ usersRouter.put('/:id', authorize('user.manage'), async (req, res) => {
 
   const updated = await withTransaction(async (session) => {
     const user = await User.findById(req.params.id).session(session);
-    assertCanModifyUser(req, user);
+    await assertCanManageAccount(req, user);
     await assertNotLastActiveSuperAdmin(user, {
       nextIsActive: data.isActive,
       nextIsSuperAdmin: data.isSuperAdmin,
@@ -217,7 +220,7 @@ async function deactivateUser(req, res) {
 
   const updated = await withTransaction(async (session) => {
     const user = await User.findById(req.params.id).session(session);
-    assertCanModifyUser(req, user);
+    await assertCanManageAccount(req, user);
     await assertNotLastActiveSuperAdmin(user, { nextIsActive: false, session });
 
     const before = user.toObject();
@@ -247,7 +250,7 @@ usersRouter.post('/:id/reset-password', authorize(['user.reset_password', 'user.
   const { newPassword } = resetPasswordSchema.parse(req.body);
 
   const targetUser = await User.findById(req.params.id).select('-passwordHash');
-  await assertCanResetPassword(req, targetUser, req.projectId);
+  await assertCanManageAccount(req, targetUser);
 
   const rounds = req.app.locals.config?.bcryptRounds || 12;
   const passwordHash = await bcrypt.hash(newPassword, rounds);
@@ -273,6 +276,7 @@ usersRouter.post('/:id/reset-password', authorize(['user.reset_password', 'user.
 
 usersRouter.get('/:id/access', authorize(['user.view', 'user.manage']), async (req, res) => {
   assertObjectId(req.params.id, 'user ID');
+  await assertUserInScope(req, req.params.id);
   const user = await User.findById(req.params.id).select('-passwordHash').lean();
   if (!user) fail(404, 'User not found', 'USER_NOT_FOUND');
 
@@ -299,6 +303,7 @@ usersRouter.put('/:id/access', authorize('user.manage'), async (req, res) => {
   assertObjectId(req.params.id, 'user ID');
   const data = accessSchema.parse(req.body);
   assertNotSelfAccessChange(req, req.params.id);
+  await assertUserInScope(req, req.params.id);
 
   const uniqueRoleIds = [...new Set(data.roleIds)];
   const uniqueDeny = [...new Set(data.deny)];
@@ -372,6 +377,7 @@ usersRouter.put('/:id/access', authorize('user.manage'), async (req, res) => {
 // Preview: "view sidebar as this user"
 usersRouter.get('/:id/menu-preview', authorize(['menu.manage', 'user.view', 'user.manage']), async (req, res) => {
   assertObjectId(req.params.id, 'user ID');
+  await assertUserInScope(req, req.params.id);
   const user = await User.findById(req.params.id).select('-passwordHash').lean();
   if (!user) fail(404, 'User not found', 'USER_NOT_FOUND');
 
